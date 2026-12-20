@@ -118,6 +118,10 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     { name: 'stomach.nii.gz', label: 'Stomach', color: '#e879f9', rgb: [232, 121, 249] }
   ] as const;
 
+  private normalizeNiftiFilename(filename: string): string {
+    return filename.toLowerCase().replace(/\.nii(?:\.gz)?$/i, '');
+  }
+
   async ngAfterViewInit(): Promise<void> {
     this.nv = new Niivue();
 
@@ -510,20 +514,24 @@ export class CtViewer implements AfterViewInit, OnDestroy {
 
     let loadedCount = 0;
 
-    const expectedNames = new Set<string>(
-      this.organDefinitions.map(organ => organ.name)
+    const expectedNames = new Set(
+      this.organDefinitions.map(organ =>
+        this.normalizeNiftiFilename(organ.name)
+      )
     );
 
     const selectedNames = new Set(
-      files.map(file => file.name.toLowerCase())
+      files.map(file => this.normalizeNiftiFilename(file.name))
     );
 
     const missing = this.organDefinitions
-      .filter(organ => !selectedNames.has(organ.name))
+      .filter(organ =>
+        !selectedNames.has(this.normalizeNiftiFilename(organ.name))
+      )
       .map(organ => organ.label);
 
     const unknown = files.filter(
-      file => !expectedNames.has(file.name.toLowerCase())
+      file => !expectedNames.has(this.normalizeNiftiFilename(file.name))
     );
 
     if (unknown.length) {
@@ -536,7 +544,9 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     try {
       for (const organ of this.organDefinitions) {
         const file = files.find(
-          item => item.name.toLowerCase() === organ.name
+          item =>
+            this.normalizeNiftiFilename(item.name) ===
+            this.normalizeNiftiFilename(organ.name)
         );
 
         if (!file) continue;
@@ -544,9 +554,9 @@ export class CtViewer implements AfterViewInit, OnDestroy {
         this.status = `Loading ${organ.label}...`;
 
         const [red, green, blue] = organ.rgb;
-
+        
         const colormapName =
-          `medview-${organ.name.replace('.nii.gz', '')}`;
+          `medview-${this.normalizeNiftiFilename(organ.name)}`;
 
         // Register a custom color map for this organ
         this.nv.addColormap(colormapName, {
