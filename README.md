@@ -1,6 +1,6 @@
 # MedView 3D
 
-**An interactive web-based CT visualization and anatomical segmentation viewer built with Angular, TypeScript, and NiiVue.**
+**An interactive web-based CT viewer for visualizing anatomical segmentation masks, built with Angular, TypeScript, and NiiVue.**
 
 MedView 3D is a browser-based medical imaging application for visualizing CT volumes and their corresponding anatomical segmentation masks. It provides multiplanar image navigation, interactive 3D visualization, and controls for exploring individual anatomical structures.
 
@@ -58,7 +58,7 @@ The supported anatomical structures are:
 | TypeScript 6 | Application logic and type safety |
 | NiiVue 0.69 | Medical image visualization |
 | SCSS | Application styling |
-| NIfTI (`.nii.gz`) | Medical imaging data format |
+| NIfTI (`.nii`, `.nii.gz`) | Medical imaging data format |
 | RxJS | Reactive programming |
 
 ## Getting Started
@@ -109,7 +109,7 @@ The production build is generated in the `dist/` directory.
 
 1. Start the application.
 2. Load a CT volume in `.nii` or `.nii.gz` format.
-3. Select the corresponding nine anatomical segmentation masks together.
+3. Select the corresponding anatomical segmentation masks (up to nine) together.
 4. Switch between axial, coronal, sagittal, MPR, and 3D views.
 5. Adjust window and level using the available CT presets or custom values.
 6. Toggle individual segmentation masks and adjust their opacity.
@@ -149,7 +149,7 @@ medview3d/
 
 MedView 3D is a research software project developed to explore interactive CT visualization and the display of anatomical segmentation masks.
 
-It is not a clinically validated or certified medical device and should not be used for diagnosis, treatment planning, or other clinical decisions.
+MedView 3D is not a clinically validated or certified medical device. It is intended for research and educational purposes only and must not be used for diagnosis, treatment planning, or clinical decision-making.
 
 Only use appropriately anonymized medical imaging data. Do not load or share identifiable patient information.
 
