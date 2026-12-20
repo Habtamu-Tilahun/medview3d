@@ -42,3 +42,26 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Medical imaging data
+*.nii
+*.nii.gz
+*.dcm
+*.dicom
+*.nrrd
+*.mha
+*.mhd
+
+# Datasets and sample studies
+/data/
+/datasets/
+/samples/
+
+# Local AI/tool configuration
+.mcp.json
+CLAUDE.md

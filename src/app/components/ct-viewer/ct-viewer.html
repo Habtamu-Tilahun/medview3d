@@ -1,0 +1,455 @@
+
+<div class="viewer-page">
+
+  <header class="topbar">
+    <div>
+      <h1>MedView 3D</h1>
+      <p>Medical Image Visualization Platform</p>
+    </div>
+
+    <div class="upload-actions">
+
+      <label class="upload-button">
+        Load CT Scan
+        <input
+          type="file"
+          accept=".nii,.nii.gz"
+          (change)="onFileSelected($event)"
+          [disabled]="loading"
+          hidden
+        />
+      </label>
+
+      <label
+        class="upload-button secondary"
+        [class.disabled]="!loadedFile || loading"
+      >
+        Load Segmentations
+        <input
+          type="file"
+          accept=".nii,.nii.gz"
+          multiple
+          (change)="onSegmentationsSelected($event)"
+          [disabled]="!loadedFile || loading"
+          hidden
+        />
+      </label>
+
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <section class="viewer-panel">
+
+      <div class="panel-header">
+        <span>CT Viewer</span>
+        <span class="status">{{ status }}</span>
+      </div>
+
+      <!-- View Selection -->
+      <div class="view-toolbar">
+
+        <button
+          type="button"
+          [class.active]="activeView === 'axial'"
+          (click)="setView('axial')">
+          Axial
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeView === 'coronal'"
+          (click)="setView('coronal')">
+          Coronal
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeView === 'sagittal'"
+          (click)="setView('sagittal')">
+          Sagittal
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeView === 'multiplanar'"
+          (click)="setView('multiplanar')">
+          Multiplanar
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeView === '3d'"
+          (click)="setView('3d')">
+          3D
+        </button>
+
+      </div>
+
+      <!-- Slice Navigation -->
+      <div class="slice-controls">
+
+        @if (activeView === 'axial' || activeView === 'multiplanar' || activeView === '3d') {
+          <div class="slice-control">
+
+            <label for="axial-slider">
+              {{ activeView === 'axial' ? 'Slice position' : 'Axial' }}
+              <span>{{ slicePosition[2] + 1 }} / {{ sliceMax[2] + 1 }}</span>
+            </label>
+
+            <input
+              id="axial-slider"
+              type="range"
+              min="0"
+              [max]="sliceMax[2]"
+              [value]="slicePosition[2]"
+              (input)="onSliceSliderChange(2, $event)"
+              [disabled]="!loadedFile"
+            />
+
+          </div>
+        }
+
+        @if (activeView === 'coronal' || activeView === 'multiplanar' || activeView === '3d') {
+          <div class="slice-control">
+
+            <label for="coronal-slider">
+              {{ activeView === 'coronal' ? 'Slice position' : 'Coronal' }}
+              <span>{{ slicePosition[1] + 1 }} / {{ sliceMax[1] + 1 }}</span>
+            </label>
+
+            <input
+              id="coronal-slider"
+              type="range"
+              min="0"
+              [max]="sliceMax[1]"
+              [value]="slicePosition[1]"
+              (input)="onSliceSliderChange(1, $event)"
+              [disabled]="!loadedFile"
+            />
+
+          </div>
+        }
+
+        @if (activeView === 'sagittal' || activeView === 'multiplanar' || activeView === '3d') {
+          <div class="slice-control">
+
+            <label for="sagittal-slider">
+              {{ activeView === 'sagittal' ? 'Slice position' : 'Sagittal' }}
+              <span>{{ slicePosition[0] + 1 }} / {{ sliceMax[0] + 1 }}</span>
+            </label>
+
+            <input
+              id="sagittal-slider"
+              type="range"
+              min="0"
+              [max]="sliceMax[0]"
+              [value]="slicePosition[0]"
+              (input)="onSliceSliderChange(0, $event)"
+              [disabled]="!loadedFile"
+            />
+
+          </div>
+        }
+
+      </div>
+
+      @if (activeView === '3d') {
+        <p class="slice-hint">
+          Navigation controls: adjust the crosshair position in the volume.
+          These controls do not change the 3D rendering.
+        </p>
+      }
+
+      <!-- CT Canvas -->
+      <div class="canvas-container">
+
+        <canvas #viewerCanvas></canvas>
+
+        <!-- Floating Coordinate Tooltip -->
+        <div
+          #coordinateTooltip
+          class="coordinate-readout"
+          [class.visible]="showCoordinateTooltip"
+          [style.left.px]="tooltipX"
+          [style.top.px]="tooltipY"
+          [attr.aria-hidden]="!showCoordinateTooltip"
+        >
+          <div class="coordinate-group">
+            <span class="coordinate-label">VOXEL</span>
+            <span>
+              I: {{ voxelX ?? '--' }}
+              J: {{ voxelY ?? '--' }}
+              K: {{ voxelZ ?? '--' }}
+            </span>
+          </div>
+
+          <div class="coordinate-divider"></div>
+
+          <div class="coordinate-group">
+            <span class="coordinate-label">WORLD (mm)</span>
+            <span>
+              X: {{ worldX }}
+              Y: {{ worldY }}
+              Z: {{ worldZ }}
+            </span>
+          </div>
+        </div>
+
+        @if (loading) {
+          <div class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <span>Processing image...</span>
+          </div>
+        }
+
+      </div>
+
+      <!-- Window / Level Controls -->
+      <div class="window-level-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Display Settings</h3>
+            <p>Adjust CT image contrast and brightness</p>
+          </div>
+
+          <button
+            type="button"
+            class="reset-button"
+            (click)="resetWindowLevel()"
+            [disabled]="!loadedFile"
+          >
+            Reset
+          </button>
+        </div>
+
+        <!-- Window Presets -->
+        <div class="window-presets">
+
+          <button
+            type="button"
+            [class.active]="activeWindowPreset === 'soft-tissue'"
+            (click)="applyWindowPreset('soft-tissue')"
+            [disabled]="!loadedFile"
+          >
+            Soft Tissue
+          </button>
+
+          <button
+            type="button"
+            [class.active]="activeWindowPreset === 'lung'"
+            (click)="applyWindowPreset('lung')"
+            [disabled]="!loadedFile"
+          >
+            Lung
+          </button>
+
+          <button
+            type="button"
+            [class.active]="activeWindowPreset === 'bone'"
+            (click)="applyWindowPreset('bone')"
+            [disabled]="!loadedFile"
+          >
+            Bone
+          </button>
+
+          <button
+            type="button"
+            [class.active]="activeWindowPreset === 'brain'"
+            (click)="applyWindowPreset('brain')"
+            [disabled]="!loadedFile"
+          >
+            Brain
+          </button>
+
+        </div>
+
+        <!-- Window Width -->
+        <div class="window-control">
+
+          <label for="window-width">
+            Window Width
+            <span>{{ windowWidth }} HU</span>
+          </label>
+
+          <input
+            id="window-width"
+            type="range"
+            min="1"
+            max="2000"
+            step="1"
+            [(ngModel)]="windowWidth"
+            (input)="updateWindowLevel()"
+            [disabled]="!loadedFile"
+          />
+
+        </div>
+
+        <!-- Window Level -->
+        <div class="window-control">
+
+          <label for="window-level">
+            Window Level
+            <span>{{ windowLevel }} HU</span>
+          </label>
+
+          <input
+            id="window-level"
+            type="range"
+            min="-1000"
+            max="1000"
+            step="1"
+            [(ngModel)]="windowLevel"
+            (input)="updateWindowLevel()"
+            [disabled]="!loadedFile"
+          />
+
+        </div>
+
+      </div>
+
+      @if (loadedFile) {
+        <div class="file-info">
+          Loaded CT: {{ loadedFile }}
+        </div>
+      }
+
+    </section>
+
+    <!-- Segmentation Sidebar -->
+    <aside
+      class="sidebar"
+      (window:resize)="onSidebarResize(studyDetails, segmentationDetails)"
+    >
+
+      <!-- Study Information -->
+      <details
+        #studyDetails
+        class="sidebar-section study-section"
+        open
+      >
+
+        <summary
+          class="section-toggle"
+          (click)="keepExpandedOnDesktop($event)"
+        >
+          <h3>Study Information</h3>
+          <span class="toggle-icon" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="section-content">
+
+          <div class="info-card">
+            <span>CT dataset</span>
+            <strong>{{ loadedFile || 'No dataset loaded' }}</strong>
+          </div>
+
+        </div>
+
+      </details>
+
+      <!-- Segmentations -->
+      <details
+        #segmentationDetails
+        class="sidebar-section segmentation-section"
+        open
+      >
+
+        <summary
+          class="section-toggle"
+          (click)="keepExpandedOnDesktop($event)"
+        >
+          <div class="segmentation-heading">
+            <h3>Segmentations</h3>
+            <span>{{ segmentations.length }}/9</span>
+          </div>
+
+          <span class="toggle-icon" aria-hidden="true">⌄</span>
+        </summary>
+
+        <div class="section-content">
+
+          @if (segmentations.length === 0) {
+            <p class="muted">
+              Load the nine organ masks to see them here.
+            </p>
+          }
+
+          @if (segmentations.length > 0) {
+            <p class="muted">
+              {{ segmentations.filter(s => s.visible).length }}
+              of {{ segmentations.length }} masks visible
+            </p>
+          }
+
+          <div class="segmentation-list">
+
+            @for (seg of segmentations; track seg.name) {
+              <div class="segmentation-item">
+
+                <div class="segmentation-row">
+
+                  <input
+                    type="checkbox"
+                    [checked]="seg.visible"
+                    (change)="toggleSegmentation(seg)"
+                    [attr.aria-label]="'Toggle ' + seg.label"
+                  />
+
+                  <span
+                    class="color-indicator"
+                    [style.background]="seg.color">
+                  </span>
+
+                  <span class="organ-name">
+                    {{ seg.label }}
+                  </span>
+
+                </div>
+
+                <div class="opacity-control">
+
+                  <label>
+                    Opacity
+                    <span>{{ (seg.opacity * 100).toFixed(0) }}%</span>
+                  </label>
+
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    [value]="seg.opacity"
+                    (input)="changeOpacity(seg, $event)"
+                    [disabled]="!seg.visible"
+                    [attr.aria-label]="'Opacity of ' + seg.label"
+                  />
+
+                </div>
+
+              </div>
+            }
+
+          </div>
+
+        </div>
+
+      </details>
+
+    </aside>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      © 2026 MedView 3D
+      <span class="footer-separator">·</span>
+      Built with Angular and Niivue
+      <span class="footer-separator">·</span>
+      Medical Image Visualization
+    </p>
+  </footer>
+
+</div>

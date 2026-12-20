@@ -1,59 +1,164 @@
-# Medview3d
+# MedView 3D
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+**An interactive web-based CT visualization and anatomical segmentation viewer built with Angular, TypeScript, and NiiVue.**
 
-## Development server
+MedView 3D is a browser-based medical imaging application for visualizing CT volumes and their corresponding anatomical segmentation masks. It provides multiplanar image navigation, interactive 3D visualization, and controls for exploring individual anatomical structures.
 
-To start a local development server, run:
+The application allows users to load their own NIfTI medical imaging files without requiring a predefined dataset.
+
+## Screenshots
+
+### Application overview
+![MedView 3D application overview](docs/screenshots/medview-overview.png)
+
+### Multiplanar reconstruction (MPR)
+![MedView 3D multiplanar reconstruction](docs/screenshots/medview-mpr.png)
+
+### 3D visualization
+![MedView 3D anatomical visualization](docs/screenshots/medview-3d.png)
+
+### Axial view with soft-tissue window
+![MedView 3D axial soft-tissue view (W: 400 HU, L: 40 HU)](docs/screenshots/medview-soft-tissue.png)
+
+## Features
+
+### CT visualization
+- Load CT volumes in `.nii.gz` format.
+- View images in axial, coronal, and sagittal orientations.
+- Multiplanar reconstruction (MPR).
+- Interactive slice navigation and synchronized crosshair positioning.
+- CT window and level adjustment.
+- Presets for different tissue visualization settings.
+
+### Anatomical segmentation
+- Load nine anatomical segmentation masks together.
+- Visualize segmentation masks as overlays on the CT volume.
+- Independently control the visibility of each anatomical structure.
+- Adjust overlay opacity.
+- Explore anatomical structures through interactive 3D rendering.
+
+The supported anatomical structures are:
+
+- Aorta
+- Gallbladder
+- Left kidney
+- Right kidney
+- Liver
+- Pancreas
+- Inferior vena cava (IVC)
+- Spleen
+- Stomach
+
+### Interactive navigation
+- Synchronized crosshair and slice navigation.
+- Voxel-coordinate and world-coordinate readouts.
+- Interactive exploration of the CT volume and segmentation overlays.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Angular 22 | Frontend application framework |
+| TypeScript 6 | Application logic and type safety |
+| NiiVue 0.69 | Medical image visualization |
+| SCSS | Application styling |
+| NIfTI (`.nii.gz`) | Medical imaging data format |
+| RxJS | Reactive programming |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js compatible with Angular 22
+- npm
+
+### Installation
+
+Clone the repository:
 
 ```bash
-ng serve
+git clone https://github.com/Habtamu-Tilahun/medview3d.git
+cd medview3d
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Install dependencies:
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Run the application
 
 ```bash
-ng generate --help
+npm start
 ```
 
-## Building
+Open your browser and navigate to:
 
-To build the project run:
+```text
+http://localhost:4200/
+```
+
+The Angular development server supports automatic reloading when source files change.
+
+### Production build
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The production build is generated in the `dist/` directory.
 
-## Running unit tests
+## Loading Medical Images
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+MedView 3D uses NIfTI files in `.nii.gz` format.
 
-```bash
-ng test
+1. Open the application.
+2. Select the CT volume (`.nii.gz`).
+3. Select all nine anatomical segmentation masks together.
+4. Explore the CT images using the available viewing orientations.
+5. Adjust segmentation visibility and opacity to examine individual anatomical structures.
+6. Use the 3D view to explore the segmented anatomy.
+
+**Note:** The segmentation masks should correspond spatially to the selected CT volume for accurate overlay visualization.
+
+## Project Structure
+
+```text
+medview3d/
+├── public/
+├── src/
+│   └── app/
+│       ├── components/
+│       │   └── ct-viewer/
+│       │       ├── ct-viewer.html
+│       │       ├── ct-viewer.scss
+│       │       ├── ct-viewer.ts
+│       │       └── ct-viewer.spec.ts
+│       ├── app.config.ts
+│       ├── app.html
+│       └── app.ts
+├── angular.json
+├── package.json
+└── README.md
 ```
 
-## Running end-to-end tests
+## Intended Use and Limitations
 
-For end-to-end (e2e) testing, run:
+MedView 3D is an independent software development and portfolio project focused on medical image visualization and interactive anatomical segmentation.
 
-```bash
-ng e2e
-```
+It is intended for educational, research, and software development purposes. It has not been validated or certified for clinical diagnosis, treatment planning, or other medical decision-making.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Users are responsible for ensuring that medical imaging data is appropriately anonymized before loading or sharing it.
 
-## Additional Resources
+## Author
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Habtamu Tilahun Mekonnen**
+
+- GitHub: [Habtamu-Tilahun](https://github.com/Habtamu-Tilahun)
+- Portfolio: [habtamu.vercel.app](https://habtamu.vercel.app)
+- LinkedIn: [Habtamu Tilahun Mekonnen](https://www.linkedin.com/in/habtamu-tilahun-mekonnen/)
+
+---
+
+*Developed as a medical imaging software and visualization project.*
