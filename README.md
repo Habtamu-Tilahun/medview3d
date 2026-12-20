@@ -4,10 +4,6 @@
 
 MedView 3D is a browser-based medical imaging application for visualizing CT volumes and their corresponding anatomical segmentation masks. It provides multiplanar image navigation, interactive 3D visualization, and controls for exploring individual anatomical structures.
 
-The application allows users to load their own NIfTI medical imaging files without requiring a predefined dataset.
-
-## Screenshots
-
 ### Application overview
 ![MedView 3D application overview](docs/screenshots/medview-overview.png)
 
@@ -23,7 +19,7 @@ The application allows users to load their own NIfTI medical imaging files witho
 ## Features
 
 ### CT visualization
-- Load CT volumes in `.nii.gz` format.
+- Load CT volumes in NIfTI format (`.nii` and `.nii.gz`).
 - View images in axial, coronal, and sagittal orientations.
 - Multiplanar reconstruction (MPR).
 - Interactive slice navigation and synchronized crosshair positioning.
@@ -109,16 +105,16 @@ npm run build
 
 The production build is generated in the `dist/` directory.
 
-## Loading Medical Images
+## Usage
 
-MedView 3D uses NIfTI files in `.nii.gz` format.
-
-1. Open the application.
-2. Select the CT volume (`.nii.gz`).
-3. Select all nine anatomical segmentation masks together.
-4. Explore the CT images using the available viewing orientations.
-5. Adjust segmentation visibility and opacity to examine individual anatomical structures.
-6. Use the 3D view to explore the segmented anatomy.
+1. Start the application.
+2. Load a CT volume in `.nii` or `.nii.gz` format.
+3. Select the corresponding nine anatomical segmentation masks together.
+4. Switch between axial, coronal, sagittal, MPR, and 3D views.
+5. Adjust window and level using the available CT presets or custom values.
+6. Toggle individual segmentation masks and adjust their opacity.
+7. Navigate through the volume and inspect voxel and world coordinates.
+8. Use the 3D view to visualize the anatomical structures from different angles.
 
 **Note:** The segmentation masks should correspond spatially to the selected CT volume for accurate overlay visualization.
 
@@ -126,6 +122,12 @@ MedView 3D uses NIfTI files in `.nii.gz` format.
 
 ```text
 medview3d/
+├── docs/
+│   └── screenshots/
+│       ├── medview-3d.png
+│       ├── medview-mpr.png
+│       ├── medview-overview.png
+│       └── medview-soft-tissue.png
 ├── public/
 ├── src/
 │   └── app/
@@ -145,11 +147,11 @@ medview3d/
 
 ## Intended Use and Limitations
 
-MedView 3D is an independent software development and portfolio project focused on medical image visualization and interactive anatomical segmentation.
+MedView 3D is a research software project developed to explore interactive CT visualization and the display of anatomical segmentation masks.
 
-It is intended for educational, research, and software development purposes. It has not been validated or certified for clinical diagnosis, treatment planning, or other medical decision-making.
+It is not a clinically validated or certified medical device and should not be used for diagnosis, treatment planning, or other clinical decisions.
 
-Users are responsible for ensuring that medical imaging data is appropriately anonymized before loading or sharing it.
+Only use appropriately anonymized medical imaging data. Do not load or share identifiable patient information.
 
 ## Author
 
