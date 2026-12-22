@@ -285,7 +285,7 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
-/* Loading overlay */
+/* Loading overlay displayed while image volumes are being loaded. */
 
 .loading-overlay {
   position: absolute;
@@ -376,7 +376,7 @@
   }
 }
 
-/* Window presets */
+/* Preset buttons for common CT tissue window settings. */
 
 .window-presets {
   display: grid;
@@ -411,7 +411,7 @@
   }
 }
 
-/* Window width and level sliders */
+/* Custom CT window width and level controls. */
 
 .window-control {
   display: flex;
@@ -618,7 +618,7 @@
   }
 }
 
-/* Tablet and mobile */
+/* Tablet and mobile layouts, including collapsible sidebar sections. */
 
 @media (max-width: 850px) {
   .workspace {
@@ -636,7 +636,7 @@
     flex-direction: column;
   }
 
-  /* Collapsible sidebar */
+  /* Enable expandable sidebar sections on smaller screens. */
 
   .sidebar-section {
     margin-bottom: 12px;

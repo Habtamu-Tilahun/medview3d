@@ -1,6 +1,7 @@
 
 <div class="viewer-page">
 
+  <!-- Application header and medical image upload controls -->
   <header class="topbar">
     <div>
       <h1>MedView 3D</h1>
@@ -9,6 +10,7 @@
 
     <div class="upload-actions">
 
+      <!-- CT volume upload -->
       <label class="upload-button">
         Load CT Scan
         <input
@@ -20,6 +22,7 @@
         />
       </label>
 
+      <!-- Segmentation upload is enabled only after loading a CT volume -->
       <label
         class="upload-button secondary"
         [class.disabled]="!loadedFile || loading"
@@ -38,6 +41,7 @@
     </div>
   </header>
 
+  <!-- Main workspace containing the CT viewer and segmentation sidebar -->
   <main class="workspace">
 
     <section class="viewer-panel">
@@ -47,7 +51,7 @@
         <span class="status">{{ status }}</span>
       </div>
 
-      <!-- View Selection -->
+      <!-- Select the active CT visualization mode -->
       <div class="view-toolbar">
 
         <button
@@ -87,7 +91,7 @@
 
       </div>
 
-      <!-- Slice Navigation -->
+      <!-- Slice navigation controls, displayed according to the active view -->
       <div class="slice-controls">
 
         @if (activeView === 'axial' || activeView === 'multiplanar' || activeView === '3d') {
@@ -155,6 +159,7 @@
 
       </div>
 
+      <!-- Explain the behavior of slice controls in the 3D view -->
       @if (activeView === '3d') {
         <p class="slice-hint">
           Navigation controls: adjust the crosshair position in the volume.
@@ -162,12 +167,12 @@
         </p>
       }
 
-      <!-- CT Canvas -->
+      <!-- NiiVue rendering canvas and interactive coordinate readout -->
       <div class="canvas-container">
 
         <canvas #viewerCanvas></canvas>
 
-        <!-- Floating Coordinate Tooltip -->
+        <!-- Displays voxel and world coordinates after viewer interaction -->
         <div
           #coordinateTooltip
           class="coordinate-readout"
@@ -197,6 +202,7 @@
           </div>
         </div>
 
+        <!-- Loading feedback while CT volumes or segmentation masks are processed -->
         @if (loading) {
           <div class="loading-overlay">
             <div class="loading-spinner"></div>
@@ -206,7 +212,7 @@
 
       </div>
 
-      <!-- Window / Level Controls -->
+      <!-- CT window and level controls for adjusting image contrast and brightness -->
       <div class="window-level-panel">
 
         <div class="panel-heading">
@@ -225,7 +231,7 @@
           </button>
         </div>
 
-        <!-- Window Presets -->
+        <!-- Predefined CT window settings for different tissue types -->
         <div class="window-presets">
 
           <button
@@ -266,7 +272,7 @@
 
         </div>
 
-        <!-- Window Width -->
+        <!-- Custom window width adjustment -->
         <div class="window-control">
 
           <label for="window-width">
@@ -287,7 +293,7 @@
 
         </div>
 
-        <!-- Window Level -->
+        <!-- Custom window level adjustment -->
         <div class="window-control">
 
           <label for="window-level">
@@ -310,6 +316,7 @@
 
       </div>
 
+      <!-- Display the currently loaded CT filename -->
       @if (loadedFile) {
         <div class="file-info">
           Loaded CT: {{ loadedFile }}
@@ -318,13 +325,13 @@
 
     </section>
 
-    <!-- Segmentation Sidebar -->
+    <!-- Sidebar containing study information and segmentation controls -->
     <aside
       class="sidebar"
       (window:resize)="onSidebarResize(studyDetails, segmentationDetails)"
     >
 
-      <!-- Study Information -->
+      <!-- Study information section -->
       <details
         #studyDetails
         class="sidebar-section study-section"
@@ -350,7 +357,7 @@
 
       </details>
 
-      <!-- Segmentations -->
+      <!-- Anatomical segmentation visibility and opacity controls -->
       <details
         #segmentationDetails
         class="sidebar-section segmentation-section"
@@ -371,12 +378,14 @@
 
         <div class="section-content">
 
+          <!-- Show a prompt when no segmentation masks have been loaded -->
           @if (segmentations.length === 0) {
             <p class="muted">
               Load the nine organ masks to see them here.
             </p>
           }
 
+          <!-- Display the number of currently visible masks -->
           @if (segmentations.length > 0) {
             <p class="muted">
               {{ segmentations.filter(s => s.visible).length }}
@@ -386,11 +395,13 @@
 
           <div class="segmentation-list">
 
+            <!-- Generate an individual control panel for each loaded segmentation -->
             @for (seg of segmentations; track seg.name) {
               <div class="segmentation-item">
 
                 <div class="segmentation-row">
 
+                  <!-- Toggle the visibility of the selected anatomical structure -->
                   <input
                     type="checkbox"
                     [checked]="seg.visible"
@@ -409,6 +420,7 @@
 
                 </div>
 
+                <!-- Adjust overlay opacity independently for each structure -->
                 <div class="opacity-control">
 
                   <label>
@@ -442,6 +454,7 @@
 
   </main>
 
+  <!-- Application footer -->
   <footer class="app-footer">
     <p>
       © 2026 MedView 3D

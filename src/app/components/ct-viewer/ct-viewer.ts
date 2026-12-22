@@ -12,6 +12,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Niivue } from '@niivue/niivue';
 
+// Defines the metadata and display settings for each segmentation overlay.
 interface Segmentation {
   name: string;
   label: string;
@@ -22,6 +23,7 @@ interface Segmentation {
   opacity: number;
 }
 
+// Supported CT visualization modes.
 type ViewerMode =
   | 'axial'
   | 'coronal'
@@ -42,6 +44,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
+  // References to the NiiVue canvas and coordinate tooltip.
   @ViewChild('viewerCanvas')
   canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -50,6 +53,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
 
   private nv!: Niivue;
 
+  // Current viewer mode and CT window settings.
   activeView: ViewerMode = 'multiplanar';
   windowWidth = 353;
   windowLevel = 49;
@@ -57,6 +61,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
   private defaultWindowWidth = 353;
   private defaultWindowLevel = 49;
 
+  // Tracks the currently selected CT window preset.
   activeWindowPreset:
   | 'soft-tissue'
   | 'lung'
@@ -64,15 +69,19 @@ export class CtViewer implements AfterViewInit, OnDestroy {
   | 'brain'
   | null = null;
 
+  // CT loading state and current file information.
   status = 'Waiting for CT scan';
   loading = false;
   loadedFile = '';
 
+  // Segmentation overlays currently loaded in the viewer.
   segmentations: Segmentation[] = [];
 
+  // Current crosshair position and maximum slice indices.
   slicePosition: [number, number, number] = [0, 0, 0];
   sliceMax: [number, number, number] = [0, 0, 0];
 
+  // Current voxel and physical (world) coordinates.
   voxelX: number | null = null;
   voxelY: number | null = null;
   voxelZ: number | null = null;
@@ -81,16 +90,15 @@ export class CtViewer implements AfterViewInit, OnDestroy {
   worldY: string = '--';
   worldZ: string = '--';
 
-  // Coordinate tooltip
+  // Coordinate tooltip visibility and position.
   showCoordinateTooltip = false;
-
   tooltipX = 0;
   tooltipY = 0;
 
   private tooltipTimeout: ReturnType<typeof setTimeout> | null = null;
   private isViewerInteracting = false;
 
-  // Pointer interaction handlers
+  // Track pointer interaction to prevent the tooltip from appearing initially.
   private onViewerInteraction = (): void => {
     this.isViewerInteracting = true;
   };
@@ -100,12 +108,15 @@ export class CtViewer implements AfterViewInit, OnDestroy {
   };
 
   private currentVoxelPosition: [number, number, number] = [0, 0, 0];
+
+  // References to the collapsible sidebar sections.
   @ViewChild('studyDetails')
   studyDetails!: ElementRef<HTMLDetailsElement>;
 
   @ViewChild('segmentationDetails')
   segmentationDetails!: ElementRef<HTMLDetailsElement>;
 
+  // Defines the supported anatomical masks, their labels, and display colors.
   private readonly organDefinitions = [
     { name: 'aorta.nii.gz', label: 'Aorta', color: '#ef4444', rgb: [239, 68, 68] },
     { name: 'gall_bladder.nii.gz', label: 'Gallbladder', color: '#22c55e', rgb: [34, 197, 94] },
@@ -118,14 +129,16 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     { name: 'stomach.nii.gz', label: 'Stomach', color: '#e879f9', rgb: [232, 121, 249] }
   ] as const;
 
+  // Normalize NIfTI filenames so .nii and .nii.gz files can be matched consistently.
   private normalizeNiftiFilename(filename: string): string {
     return filename.toLowerCase().replace(/\.nii(?:\.gz)?$/i, '');
   }
 
+  // Initialize NiiVue and register viewer interaction and location-change handlers.
   async ngAfterViewInit(): Promise<void> {
     this.nv = new Niivue();
 
-    // Keep multiplanar mode limited to three anatomical views.
+    // Keep multiplanar mode limited to the three anatomical views.
     this.nv.opts.multiplanarShowRender = 0;
 
     await this.nv.attachToCanvas(this.canvasRef.nativeElement);
@@ -133,11 +146,13 @@ export class CtViewer implements AfterViewInit, OnDestroy {
 
     const canvas = this.canvasRef.nativeElement;
 
+    // Track pointer interaction for coordinate tooltip display.
     canvas.addEventListener('pointerdown', this.onViewerInteraction, true);
     canvas.addEventListener('pointermove', this.onViewerInteraction, true);
     canvas.addEventListener('pointerup', this.onViewerInteractionEnd, true);
     canvas.addEventListener('pointerleave', this.onViewerInteractionEnd, true);
 
+    // Update coordinate readouts and synchronized slice controls when the crosshair moves.
     this.nv.onLocationChange = (location: unknown) => {
       if (!location || typeof location !== 'object') {
         return;
@@ -163,12 +178,12 @@ export class CtViewer implements AfterViewInit, OnDestroy {
         this.voxelY = vox[1];
         this.voxelZ = vox[2];
 
-        // Update world coordinates
+        // Update physical coordinates in millimeters.
         this.worldX = mm[0].toFixed(2);
         this.worldY = mm[1].toFixed(2);
         this.worldZ = mm[2].toFixed(2);
 
-        // Preserve existing slice synchronization
+        // Synchronize the slice navigation controls with the crosshair.
         this.currentVoxelPosition = [
           vox[0],
           vox[1],
@@ -181,7 +196,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
           Math.round(vox[2])
         ];
 
-        // Show tooltip only after actual viewer interaction
+        // Display the tooltip only during actual pointer interaction.
         if (
           this.isViewerInteracting &&
           xy &&
@@ -195,7 +210,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
             this.positionCoordinateTooltip(xy[0], xy[1]);
           });
 
-          // Reset inactivity timer
+          // Restart the timeout whenever the crosshair moves.
           if (this.tooltipTimeout !== null) {
             clearTimeout(this.tooltipTimeout);
           }
@@ -214,12 +229,15 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     };
   }
 
+  // Clean up timers and pointer event listeners when the component is destroyed.
   ngOnDestroy(): void {
+    // Clear the coordinate tooltip timeout.
     if (this.tooltipTimeout !== null) {
       clearTimeout(this.tooltipTimeout);
       this.tooltipTimeout = null;
     }
 
+    // Remove all pointer event listeners from the viewer canvas.
     const canvas = this.canvasRef?.nativeElement;
 
     if (canvas) {
@@ -234,9 +252,22 @@ export class CtViewer implements AfterViewInit, OnDestroy {
         this.onViewerInteraction,
         true
       );
+
+      canvas.removeEventListener(
+        'pointerup',
+        this.onViewerInteractionEnd,
+        true
+      );
+
+      canvas.removeEventListener(
+        'pointerleave',
+        this.onViewerInteractionEnd,
+        true
+      );
     }
   }
 
+  // Position the coordinate tooltip next to the crosshair while keeping it inside the viewer.
   private positionCoordinateTooltip(
     pointerX: number,
     pointerY: number
@@ -276,7 +307,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
       left = x - tooltipWidth - offset;
     }
 
-    // Clamp horizontal position.
+    // Keep the tooltip within the horizontal boundaries.
     left = Math.max(
       margin,
       Math.min(
@@ -293,7 +324,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
       top = y + offset;
     }
 
-    // Clamp vertical position.
+    // Keep the tooltip within the vertical boundaries.
     top = Math.max(
       margin,
       Math.min(
@@ -308,6 +339,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
+  // Initialize slice navigation limits using the loaded CT volume dimensions.
   private initializeSliceControls(): void {
     const volume = this.nv.volumes[0];
 
@@ -329,6 +361,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     this.nv.moveCrosshairInVox(0, 0, 0);
   }
 
+  // Move the crosshair when a slice navigation slider changes.
   onSliceSliderChange(
     axis: 0 | 1 | 2,
     event: Event
@@ -352,7 +385,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     );
   }
 
-  // Change the view mode of the viewer
+  // Change the active CT visualization mode.
   setView(view: ViewerMode): void {
     if (!this.loadedFile) {
       this.status = 'Load a CT scan first.';
@@ -384,6 +417,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     }
   }
 
+  // Set the initial sidebar state based on the viewport width.
   private initializeSidebarSections(): void {
     const isMobile = window.innerWidth <= 850;
 
@@ -391,12 +425,14 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     this.segmentationDetails.nativeElement.open = !isMobile;
   }
 
+  // Prevent sidebar sections from collapsing on desktop screens.
   keepExpandedOnDesktop(event: MouseEvent): void {
     if (window.innerWidth > 850) {
       event.preventDefault();
     }
   }
 
+  // Update sidebar expansion behavior when the viewport is resized.
   onSidebarResize(
   studyDetails: HTMLDetailsElement,
   segmentationDetails: HTMLDetailsElement
@@ -407,6 +443,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     segmentationDetails.open = !isMobile;
   }
 
+  // Apply the current window width and level to the loaded CT volume.
   updateWindowLevel(): void {
     this.activeWindowPreset = null;
     if (!this.loadedFile || !this.nv.volumes.length) {
@@ -421,6 +458,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     this.nv.updateGLVolume();
   }
 
+  // Restore the default CT window settings.
   resetWindowLevel(): void {
     this.windowWidth = this.defaultWindowWidth;
     this.windowLevel = this.defaultWindowLevel;
@@ -428,6 +466,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     this.updateWindowLevel();
   }
 
+  // Apply a predefined window width and level for a selected tissue type.
   applyWindowPreset(
     preset: 'soft-tissue' | 'lung' | 'bone' | 'brain'
   ): void {
@@ -447,7 +486,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     this.activeWindowPreset = preset;
   }
 
-  // Load the CT scan
+  // Load a CT volume from a selected NIfTI file.
   async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -491,7 +530,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Load all selected segmentation masks
+  // Load the selected anatomical segmentation masks as overlays on the CT volume.
   async onSegmentationsSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
@@ -514,6 +553,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
 
     let loadedCount = 0;
 
+    // Identify expected, selected, missing, and unrecognized mask files.
     const expectedNames = new Set(
       this.organDefinitions.map(organ =>
         this.normalizeNiftiFilename(organ.name)
@@ -542,6 +582,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     }
 
     try {
+      // Process each recognized mask using its predefined display settings.
       for (const organ of this.organDefinitions) {
         const file = files.find(
           item =>
@@ -558,7 +599,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
         const colormapName =
           `medview-${this.normalizeNiftiFilename(organ.name)}`;
 
-        // Register a custom color map for this organ
+        // Register a custom color map for this anatomical structure.
         this.nv.addColormap(colormapName, {
           R: [0, red],
           G: [0, green],
@@ -570,10 +611,9 @@ export class CtViewer implements AfterViewInit, OnDestroy {
         const fileUrl = URL.createObjectURL(file);
 
         try {
-          // The next volume index is the current number of volumes.
+          // Append the mask as a new volume without replacing the CT scan.
           const volumeIndex = this.nv.volumes.length;
 
-          // Append the segmentation without replacing the CT scan.
           await this.nv.addVolumeFromUrl({
             url: fileUrl,
             name: organ.label,
@@ -583,7 +623,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
             colorbarVisible: false
           });
 
-          // Set initial overlay opacity.
+          // Set the initial overlay opacity.
           this.nv.setOpacity(volumeIndex, 0.55);
 
           this.ngZone.run(() => {
@@ -605,6 +645,8 @@ export class CtViewer implements AfterViewInit, OnDestroy {
           URL.revokeObjectURL(fileUrl);
         }
       }
+
+      // Report successfully loaded masks and any missing files.
       this.ngZone.run(() => {
         this.status = missing.length
           ? `Loaded ${loadedCount} masks. Missing: ${missing.join(', ')}`
@@ -627,7 +669,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     }
   }
 
-  // Show or hide an individual segmentation
+  // Toggle the visibility of an individual segmentation overlay.
   toggleSegmentation(segmentation: Segmentation): void {
     segmentation.visible = !segmentation.visible;
 
@@ -637,7 +679,7 @@ export class CtViewer implements AfterViewInit, OnDestroy {
     );
   }
 
-  // Change the opacity of an individual segmentation
+  // Update the opacity of an individual segmentation overlay.
   changeOpacity(
     segmentation: Segmentation,
     event: Event
