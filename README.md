@@ -7,14 +7,14 @@ MedView 3D is a browser-based medical imaging application for visualizing CT vol
 ### Application overview
 ![MedView 3D application overview](docs/screenshots/medview-overview.png)
 
-### Multiplanar reconstruction (MPR)
-![MedView 3D multiplanar reconstruction](docs/screenshots/medview-mpr.png)
-
 ### 3D visualization
 ![MedView 3D anatomical visualization](docs/screenshots/medview-3d.png)
 
-### Axial view with soft-tissue window
-![MedView 3D axial soft-tissue view (W: 400 HU, L: 40 HU)](docs/screenshots/medview-soft-tissue.png)
+### Axial view with soft-tissue window and coordinate readout
+![MedView 3D axial soft-tissue view (W: 400 HU, L: 40 HU)](docs/screenshots/medview-soft-tissue_coordinates.png)
+
+### Anatomical segmentation overlays
+![MedView 3D multiplanar reconstruction](docs/screenshots/medview-segmentations.png)
 
 ## Features
 
